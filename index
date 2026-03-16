@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EU Digital Regulation Consistency Analyzer</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#26324B;background:#FCFCFC;min-height:100vh}
+.hdr{background:#004494;color:#fff;padding:0 24px;display:flex;align-items:center;height:44px;gap:12px;font-size:13px;border-bottom:3px solid #FFBE5C}
+.hdr strong{font-weight:700}
+.phdr{background:#051036;color:#fff;padding:28px 32px 24px}
+.phdr h1{font-size:26px;font-weight:700;margin:0}
+.phdr .sub{font-size:13px;opacity:.7;margin-top:4px}
+.nav{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid #CDD5EF;display:flex;padding:0 24px;box-shadow:0 1px 3px rgba(38,50,75,.06);overflow-x:auto}
+.nav button{padding:0 20px;height:46px;font-size:14px;font-weight:400;color:#546FA6;border:none;border-bottom:3px solid transparent;background:none;cursor:pointer;white-space:nowrap;font-family:inherit}
+.nav button.on{font-weight:700;color:#3860ED;border-bottom-color:#3860ED}
+.nav .badge{margin-left:6px;font-size:11px;font-weight:700;background:#DA1E28;color:#fff;padding:1px 6px;border-radius:10px}
+.nav .pdf{margin-left:auto;padding:6px 14px;font-size:12px;font-weight:700;border:1px solid #CDD5EF;border-radius:2px;background:#fff;color:#546FA6;cursor:pointer}
+.content{padding:24px 32px 48px;max-width:1200px;margin:0 auto}
+.panel{display:none}.panel.on{display:block}
+.card{background:#fff;border:1px solid #CDD5EF;border-radius:4px;padding:24px;margin-bottom:16px}
+.stitle{font-size:15px;font-weight:700;color:#051036;border-bottom:2px solid #3860ED;padding-bottom:8px;margin-bottom:14px;margin-top:20px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+.kpi{padding:20px;border-top-width:4px;border-top-style:solid}
+.kpi .label{font-size:11px;font-weight:700;color:#546FA6;text-transform:uppercase;letter-spacing:.05em}
+.kpi .val{font-size:32px;font-weight:700;line-height:1;margin:4px 0}
+.kpi .sub{font-size:13px;color:#99AACC}
+.badge-sc{display:inline-flex;padding:3px 10px;border-radius:2px;font-size:13px;font-weight:700}
+.sbar{display:flex;align-items:center;gap:8px;width:100%}
+.sbar .track{flex:1;height:5px;background:#E0E5F5;border-radius:3px;overflow:hidden}
+.sbar .fill{height:100%;border-radius:3px}
+.sbar .num{font-size:13px;font-weight:700;min-width:26px;text-align:right}
+.btn{padding:6px 14px;border-radius:2px;font-size:13px;cursor:pointer;border:1px solid #CDD5EF;background:#fff;color:#546FA6;font-family:inherit}
+.btn.on{font-weight:700;border-color:#3860ED;background:#3860ED;color:#fff}
+.lnk{color:#3860ED;text-decoration:none;font-weight:700;font-size:12px;border-bottom:1px dotted #B1C0F8}
+.lnk:hover{text-decoration:underline}
+.dom-row{margin-bottom:16px;padding:12px 16px;background:#F3F5FB;border-radius:4px;border-left:4px solid}
+.tpill{cursor:pointer;font-size:11px;font-weight:700;padding:2px 6px;border-radius:2px;display:inline-block;margin:2px}
+.reg-card{border:1px solid #CDD5EF;border-radius:4px;overflow:hidden;margin-bottom:14px;background:#fff}
+.reg-hdr{padding:20px;cursor:pointer}
+.reg-detail{padding:0 20px 20px;border-top:1px solid #E0E5F5;display:none}
+.reg-card.open .reg-detail{display:block}
+.dim-row{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.dim-row .name{width:85px;font-size:12px;color:#546FA6}
+.dim-expl{margin-bottom:8px;padding:10px 12px;background:#F3F5FB;border-radius:4px;border-left:3px solid}
+.ten-card{border:1px solid #CDD5EF;border-radius:4px;overflow:hidden;margin-bottom:10px;background:#fff}
+.ten-card.open{border-color:#3860ED}
+.ten-hdr{padding:14px 18px;cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ten-body{padding:20px;border-top:1px solid #E0E5F5;background:#FAFBFE;display:none}
+.ten-card.open .ten-body{display:block}
+.why-box{padding:16px;border-left:4px solid;border-radius:4px;margin-bottom:16px}
+.prov-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+@media(max-width:700px){.prov-grid{grid-template-columns:1fr}}
+.prov{background:#fff;border:1px solid #CDD5EF;border-radius:4px;padding:14px}
+.prov mark{background:#D8E0FB;padding:0 2px;border-radius:2px;font-weight:700}
+.chat-box{border:1px solid #CDD5EF;border-radius:4px;overflow:hidden;background:#fff}
+.chat-hdr{padding:14px 18px;background:#051036;color:#fff;font-weight:700;font-size:14px}
+.chat-msgs{padding:16px;max-height:400px;overflow-y:auto;background:#F8F9FD;min-height:150px}
+.chat-msg{display:flex;gap:10px;margin-bottom:14px}
+.chat-msg.user{flex-direction:row-reverse}
+.chat-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;color:#fff}
+.chat-bubble{max-width:85%;padding:10px 14px;border-radius:4px;font-size:13px;line-height:1.65;white-space:pre-wrap}
+.chat-msg:not(.user) .chat-bubble{background:#fff;border:1px solid #CDD5EF;color:#546FA6}
+.chat-msg.user .chat-bubble{background:#3860ED;color:#fff}
+.chat-sugs{padding:6px 16px 10px;display:flex;gap:4px;flex-wrap:wrap}
+.chat-sugs button{font-size:11px;padding:4px 8px;border:1px solid #CDD5EF;border-radius:2px;background:#fff;color:#546FA6;cursor:pointer;font-family:inherit}
+.chat-input-row{display:flex;gap:8px;padding:0 16px 14px}
+.chat-input-row input{flex:1;padding:10px 14px;border:1px solid #CDD5EF;border-radius:4px;font-size:14px;outline:none;font-family:inherit}
+.chat-input-row button{padding:10px 18px;border-radius:4px;background:#3860ED;color:#fff;border:none;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.footer{background:#051036;color:rgba(255,255,255,.6);padding:20px 32px;font-size:13px;text-align:center}
+.footer a{color:#89A1F4;text-decoration:none}
+.src-links{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 12px}
+@media print{.nav,.chat-box,.chat-sugs,.chat-input-row,button,.pdf{display:none!important}.panel{display:block!important}.ten-body,.reg-detail{display:block!important}}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <svg width="36" height="24" viewBox="0 0 36 24"><rect width="36" height="24" rx="2" fill="#003399"/><circle cx="18" cy="12" r="6.5" fill="none" stroke="#FFD617" stroke-width="1.2"/><circle cx="18" cy="5.2" r="1" fill="#FFD617"/><circle cx="21.4" cy="5.8" r="1" fill="#FFD617"/><circle cx="23.8" cy="8.5" r="1" fill="#FFD617"/><circle cx="24.8" cy="12" r="1" fill="#FFD617"/><circle cx="23.8" cy="15.5" r="1" fill="#FFD617"/><circle cx="21.4" cy="18.2" r="1" fill="#FFD617"/><circle cx="18" cy="18.8" r="1" fill="#FFD617"/><circle cx="14.6" cy="18.2" r="1" fill="#FFD617"/><circle cx="12.2" cy="15.5" r="1" fill="#FFD617"/><circle cx="11.2" cy="12" r="1" fill="#FFD617"/><circle cx="12.2" cy="8.5" r="1" fill="#FFD617"/><circle cx="14.6" cy="5.8" r="1" fill="#FFD617"/></svg>
+  <strong>European Commission</strong>
+  <span style="width:1px;height:20px;background:rgba(255,255,255,.3)"></span>
+  <span style="opacity:.85">Digital Regulation Consistency Analysis</span>
+</div>
+<div class="phdr">
+  <h1>EU Digital Regulation Consistency Analyzer</h1>
+  <div class="sub" id="phdr-sub"></div>
+</div>
+<div class="nav" id="nav"></div>
+<div class="content" id="content"></div>
+<div class="footer">EU Digital Regulation Consistency Analyzer · <a href="https://digital-competition.com" target="_blank">digital-competition.com</a> · Research only — not legal advice</div>
+<script>
+const C={brand:"#004494",pri:"#3860ED",pri140:"#0F2FA2",pri180:"#051036",pri20:"#D8E0FB",pri40:"#B1C0F8",sec:"#FFBE5C",sec160:"#E08700",dark:"#26324B",dark80:"#546FA6",dark60:"#99AACC",n40:"#F3F5FB",n60:"#E0E5F5",n80:"#CDD5EF",bg:"#FCFCFC",white:"#FFF",ok:"#24A148",warn:"#F39811",err:"#DA1E28"};
+const scC=s=>s>=70?C.ok:s>=50?C.warn:C.err;
+const scBg=s=>s>=70?"#E6F4EA":s>=50?"#FEF3E0":"#FDECEA";
+const ov=r=>Math.round(r.def*.3+r.obl*.25+r.enf*.2+r.scp*.15+r.rem*.1);
+const DIMS=[{k:'def',n:'Definitions',w:30},{k:'obl',n:'Obligations',w:25},{k:'enf',n:'Enforcement',w:20},{k:'scp',n:'Scope',w:15},{k:'rem',n:'Remedies',w:10}];
+const el=(t,y,n)=>`https://eur-lex.europa.eu/eli/${t}/${y}/${n}/oj`;
+const Lnk=({href,children})=><a href={href} target="_blank" rel="noopener noreferrer" style={{color:C.pri,textDecoration:'none',fontWeight:700,fontSize:12,borderBottom:`1px dotted ${C.pri40}`}}>{children} ↗</a>;
+
+const REGS=[
+  {id:'GDPR',name:'GDPR',full:'General Data Protection Regulation',code:'(EU) 2016/679',dom:'Data & Privacy',st:'Enacted',def:82,obl:85,enf:78,scp:80,rem:75,yr:2016,lex:el('reg','2016','679')},
+  {id:'DSA',name:'DSA',full:'Digital Services Act',code:'(EU) 2022/2065',dom:'Trust & Safety',st:'Enacted',def:70,obl:74,enf:72,scp:68,rem:71,yr:2022,lex:el('reg','2022','2065')},
+  {id:'DMA',name:'DMA',full:'Digital Markets Act',code:'(EU) 2022/1925',dom:'Competition',st:'Enacted',def:65,obl:71,enf:76,scp:60,rem:68,yr:2022,lex:el('reg','2022','1925')},
+  {id:'AI_ACT',name:'AI Act',full:'Artificial Intelligence Act',code:'(EU) 2024/1689',dom:'AI & Emerging Tech',st:'Enacted',def:61,obl:66,enf:64,scp:58,rem:60,yr:2024,lex:el('reg','2024','1689')},
+  {id:'NIS2',name:'NIS 2',full:'NIS 2 Directive',code:'(EU) 2022/2555',dom:'Cybersecurity',st:'Enacted',def:68,obl:65,enf:60,scp:62,rem:58,yr:2022,lex:el('dir','2022','2555')},
+  {id:'DORA',name:'DORA',full:'Digital Operational Resilience Act',code:'(EU) 2022/2554',dom:'Finance',st:'Enacted',def:72,obl:70,enf:74,scp:65,rem:62,yr:2022,lex:el('reg','2022','2554')},
+  {id:'DGA',name:'DGA',full:'Data Governance Act',code:'(EU) 2022/868',dom:'Data & Privacy',st:'Enacted',def:75,obl:68,enf:60,scp:70,rem:55,yr:2022,lex:el('reg','2022','868')},
+  {id:'DATA_ACT',name:'Data Act',full:'Data Act',code:'(EU) 2023/2854',dom:'Data & Privacy',st:'Enacted',def:63,obl:62,enf:55,scp:60,rem:52,yr:2023,lex:el('reg','2023','2854')},
+  {id:'CRA',name:'CRA',full:'Cyber Resilience Act',code:'(EU) 2024/2847',dom:'Cybersecurity',st:'Enacted',def:60,obl:64,enf:56,scp:58,rem:50,yr:2024,lex:el('reg','2024','2847')},
+  {id:'EIDAS2',name:'eIDAS 2',full:'European Digital Identity Framework',code:'(EU) 2024/1183',dom:'Data & Privacy',st:'Enacted',def:74,obl:70,enf:66,scp:72,rem:65,yr:2024,lex:el('reg','2024','1183')},
+  {id:'MiCA',name:'MiCA',full:'Crypto-assets Regulation',code:'(EU) 2023/1114',dom:'Finance',st:'Enacted',def:78,obl:74,enf:80,scp:75,rem:70,yr:2023,lex:el('reg','2023','1114')},
+  {id:'EHDS',name:'EHDS',full:'European Health Data Space',code:'(EU) 2025/327',dom:'Data & Privacy',st:'Enacted',def:65,obl:60,enf:55,scp:62,rem:50,yr:2025,lex:el('reg','2025','327')},
+  {id:'P2B',name:'P2B',full:'Platform-to-Business Regulation',code:'(EU) 2019/1150',dom:'Competition',st:'Enacted',def:58,obl:62,enf:55,scp:52,rem:60,yr:2019,lex:el('reg','2019','1150')},
+  {id:'AVMSD',name:'AVMSD',full:'Audiovisual Media Services Directive',code:'(EU) 2018/1808',dom:'Media',st:'Enacted',def:66,obl:60,enf:58,scp:64,rem:55,yr:2018,lex:el('dir','2018','1808')},
+  {id:'UCPD',name:'UCPD',full:'Unfair Commercial Practices Directive',code:'2005/29/EC',dom:'Consumer',st:'Enacted',def:80,obl:75,enf:70,scp:78,rem:72,yr:2005,lex:el('dir','2005','29')},
+  {id:'CRD',name:'CRD',full:'Consumer Rights Directive',code:'(EU) 2011/83',dom:'Consumer',st:'Enacted',def:79,obl:74,enf:68,scp:76,rem:70,yr:2011,lex:el('dir','2011','83')},
+  {id:'PWD',name:'PWD',full:'Platform Work Directive',code:'(EU) 2024/2831',dom:'Consumer',st:'Enacted',def:52,obl:56,enf:50,scp:48,rem:55,yr:2024,lex:el('dir','2024','2831')},
+  {id:'PLD',name:'PLD',full:'Product Liability Directive (recast)',code:'(EU) 2024/2853',dom:'Consumer',st:'Enacted',def:70,obl:65,enf:68,scp:66,rem:74,yr:2024,lex:el('dir','2024','2853')},
+  {id:'AML',name:'AML',full:'Anti-money Laundering Regulation',code:'(EU) 2024/1624',dom:'Finance',st:'Enacted',def:76,obl:72,enf:76,scp:74,rem:68,yr:2024,lex:el('reg','2024','1624')},
+  {id:'GPSR',name:'GPSR',full:'General Product Safety Regulation',code:'(EU) 2023/988',dom:'Consumer',st:'Enacted',def:74,obl:70,enf:65,scp:72,rem:65,yr:2023,lex:el('reg','2023','988')},
+];
+
+const T=[
+  {id:'T1',type:'critical',regs:['DSA','DMA'],dim:'Enforcement',title:'Dual Enforcement — VLOPs as Gatekeepers',short:'Commission is sole enforcer under DMA (Art. 38); DSA splits between Commission (VLOPs, Art. 56) and national DSCs. Two mandates, two penalty regimes, no coordination.',pA:{act:'DSA',ref:'Art. 56 & 65',lnk:el('reg','2022','2065'),txt:'Commission has exclusive powers for VLOPs. DSCs retain competence over all other obligations of the same entities.',kw:['exclusive','VLOPs','DSCs retain']},pB:{act:'DMA',ref:'Art. 38',lnk:el('reg','2022','1925'),txt:'Commission is sole authority. Member States shall not even apply national competition law for covered gatekeeper conduct.',kw:['sole authority','shall not apply','national competition law']},why:'DSA creates partial exclusivity (Commission for VLOP obligations, DSCs for general). DMA creates total exclusivity (Commission only, displacing national competition law). When an entity holds both designations, these models collide: two enforcement mandates, two procedural frameworks (DSA Art. 65-73 vs DMA Art. 18-24), two penalty ceilings (6% vs 10% turnover). No case allocation mechanism exists. DG CNECT handles DSA, DG COMP handles DMA — coordination is ad hoc.',src:[{t:'DSA Art. 56, 65-73',l:el('reg','2022','2065')},{t:'DMA Art. 18-24, 38',l:el('reg','2022','1925')},{t:'CJEU C-252/21 Meta Platforms',l:cu('C-252/21')},{t:'SWD(2023) 237',l:'https://commission.europa.eu/strategy-and-policy/priorities-2019-2024/europe-fit-digital-age/digital-services-act_en'}],recs:['Joint enforcement unit with case allocation rules','Single investigation procedure for dual-designated entities','Align DMA Art. 26 and DSA Art. 42 audit obligations']},
+  {id:'T2',type:'critical',regs:['AI_ACT','DSA'],dim:'Obligations',title:'Dual Risk Assessment — AI Act vs DSA',short:'AI Act pre-market conformity assessment (Art. 43) vs DSA annual systemic risk assessment (Art. 34). Incompatible methodologies, timelines, auditor qualifications.',pA:{act:'AI Act',ref:'Art. 9 & 43',lnk:el('reg','2024','1689'),txt:'High-risk AI systems require risk management throughout lifecycle. Third-party conformity assessment before market placement.',kw:['conformity assessment','before market','throughout lifecycle']},pB:{act:'DSA',ref:'Art. 34 & 37',lnk:el('reg','2022','2065'),txt:'VLOPs must annually assess systemic risks. Independent audits assess compliance. Auditor qualifications differ from AI Act notified bodies.',kw:['annually','systemic risks','auditor qualifications differ']},why:'AI Act assesses technical safety pre-market (product-centric, per Annex IV). DSA assesses societal risks post-deployment (service-centric, Art. 34(1)(a)-(d)). A VLOP deploying a high-risk recommender (Annex III point 4) must satisfy both. Conformity ≠ compliance. AI Act notified bodies (Art. 31) ≠ DSA independent auditors (Art. 37(3)). AI Act Recital 162 says "without prejudice" to DSA but creates no coordination mechanism.',src:[{t:'AI Act Art. 9, 43, Recital 162',l:el('reg','2024','1689')},{t:'DSA Art. 34, 37',l:el('reg','2022','2065')},{t:'T-101/24 TikTok v Commission (pending)',l:'https://curia.europa.eu/juris/liste.jsf?num=T-101/24'}],recs:['Joint risk assessment template satisfying both Art. 9 and Art. 34','DSA audit reports to satisfy AI Act conformity documentation','Commission guidance: DSA mitigation = AI Act Art. 9(4) compliance evidence']},
+  {id:'T3',type:'critical',regs:['NIS2','DORA','CRA'],dim:'Enforcement',title:'Four-Layer Cybersecurity Reporting',short:'Financial entities: DORA 4h initial, NIS2 24h early warning, CRA 24h vulnerability notification — to different authorities, different templates, different triggers.',pA:{act:'DORA',ref:'Art. 19-20',lnk:el('reg','2022','2554'),txt:'Initial notification within 4 business hours. Intermediate 72h. Final 1 month. Does not replace other Union law.',kw:['4 business hours','does not replace']},pB:{act:'NIS2',ref:'Art. 4, 23',lnk:el('dir','2022','2555'),txt:'Early warning 24h. Notification 72h. Final 1 month. Art. 4 lex specialis for DORA — but "at least equivalent" undefined and carve-out non-exhaustive.',kw:['24 hours','lex specialis','at least equivalent']},why:'NIS2 Art. 4 was intended to resolve DORA overlap: where sector legislation is "at least equivalent," it displaces NIS2. But "at least equivalent" is undefined. Financial entities subject to DORA may still be NIS2 "important entities" for non-financial services. CRA Art. 14 adds 24h vulnerability reporting to ENISA. A single incident at a bank could trigger three reports to three authorities. ESA Joint Committee proposed "report once" (JC 2024/23) — not formalised.',src:[{t:'DORA Art. 19-20',l:el('reg','2022','2554')},{t:'NIS2 Art. 4, 23',l:el('dir','2022','2555')},{t:'CRA Art. 14',l:el('reg','2024','2847')},{t:'ENISA Incident Reporting Guidance',l:'https://www.enisa.europa.eu/publications/incident-reporting-under-nis2-directive'}],recs:['Single reporting portal via ENISA','Exhaustive NIS2 Art. 4 carve-out for DORA entities','Unified 24h window across CRA and DORA']},
+  {id:'T4',type:'critical',regs:['GDPR','DATA_ACT'],dim:'Definitions',title:'"Data Holder" vs "Data Controller"',short:'Data Act "data holder" (Art. 2(6)) exists independently of GDPR controller/processor. IoT manufacturers hold three simultaneous legal roles with conflicting obligations on same data.',pA:{act:'GDPR',ref:'Art. 4(7-8)',lnk:el('reg','2016','679'),txt:'"Controller" determines purposes/means. "Processor" acts on behalf. Binary taxonomy allocating all GDPR obligations.',kw:['controller','processor','purposes and means']},pB:{act:'Data Act',ref:'Art. 2(6), 4-5',lnk:el('reg','2023','2854'),txt:'"Data holder" has right/obligation to make data available. Applies regardless of personal data. Art. 4-5: mandatory sharing on request.',kw:['data holder','regardless','mandatory sharing']},why:'GDPR binary taxonomy (controller/processor) allocates all data protection obligations. Data Act creates a third role ("data holder") in a parallel system. A connected car manufacturer is simultaneously a GDPR "controller" (personal data), Data Act "data holder" (product data), and potentially DGA "data intermediation service provider." When Art. 4 sharing compels disclosure of personal data, Art. 4(6) says GDPR applies "where applicable" — but doesn\'t specify which Art. 6(1) lawful basis authorises a compelled share. EDPB Guidelines 01/2024 confirmed legal basis required but didn\'t resolve which.',src:[{t:'GDPR Art. 4(7-8), 6(1)',l:el('reg','2016','679')},{t:'Data Act Art. 2(6), 4-6',l:el('reg','2023','2854')},{t:'EDPB Guidelines 01/2024',l:'https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines'},{t:'CJEU C-175/20 Valsts',l:cu('C-175/20')}],recs:['Commission guidance mapping Data Act roles to GDPR roles for IoT','Specific GDPR Art. 6(1) provision for Data Act mandated sharing','Aligned consent mechanisms across both instruments']},
+  {id:'T5',type:'critical',regs:['DSA','DMA','P2B','PWD'],dim:'Definitions',title:'"Platform" — Four Definitions',short:'DSA "online platform" (functional test) ≠ DMA "core platform service" (enumeration) ≠ P2B "online intermediation service" (triangular) ≠ PWD "digital labour platform" (employment). Same entity, four regimes.',pA:{act:'DSA',ref:'Art. 3(i)',lnk:el('reg','2022','2065'),txt:'"Online platform" = hosting + public dissemination. Open functional test.',kw:['hosting','disseminates to the public','functional']},pB:{act:'DMA',ref:'Art. 2(2)',lnk:el('reg','2022','1925'),txt:'"Core platform services" = closed list of 10 types. Category-based, not functional.',kw:['closed enumeration','10 service types']},why:'Four fundamentally different approaches. DSA: open functional test. DMA: closed enumeration (10 categories). P2B: triangular relationship (platform–business–consumer). PWD: employment relationship. A food delivery app is all four simultaneously — with four obligation sets, four enforcement authorities, four penalty regimes. CJEU C-184/22 Airbnb confirmed P2B ≠ DSA scope. New service types (AI chatbot platforms) may qualify under DSA but fall outside DMA enumeration.',src:[{t:'DSA Art. 3(i)',l:el('reg','2022','2065')},{t:'DMA Art. 2(2)',l:el('reg','2022','1925')},{t:'P2B Art. 2(2)',l:el('reg','2019','1150')},{t:'PWD Art. 2',l:el('dir','2024','2831')},{t:'CJEU C-184/22 Airbnb',l:cu('C-184/22')},{t:'P2B Evaluation COM(2023) 525',l:'https://commission.europa.eu/law/law-topic/digital-issues/platform-business-regulation_en'}],recs:['Horizontal "digital intermediary" definition Regulation','Explicit lex specialis: DMA displaces P2B where both apply','Map PWD algorithmic management to DSA transparency to avoid duplication']},
+  {id:'T6',type:'critical',regs:['AI_ACT','GDPR'],dim:'Obligations',title:'AI Training on Personal Data',short:'GDPR purpose limitation (Art. 5(1)(b)) vs AI Act training data transparency (Art. 53). Erasure rights (Art. 17) practically impossible for data in model weights.',pA:{act:'GDPR',ref:'Art. 5(1)(b), 17',lnk:el('reg','2016','679'),txt:'Data for specified purposes, not incompatibly reprocessed. Right to erasure without undue delay.',kw:['specified purposes','not further processed','right to erasure']},pB:{act:'AI Act',ref:'Art. 53-54',lnk:el('reg','2024','1689'),txt:'GPAI providers must publish detailed summary of training content. Must establish copyright compliance policy.',kw:['summary of training content','publicly available']},why:'GDPR purpose limitation: data collected for service delivery cannot be repurposed for model training without independent lawful basis under Art. 6(1). AI Act requires public documentation that could reveal this repurposing — self-incriminating under GDPR. Art. 17 erasure impossible for data in model weights (cannot be individually removed without full retraining). AI Act is silent on this. EDPB Guidelines 06/2024 tentatively suggested legitimate interest (Art. 6(1)(f)) for training on public data — heavily contested for commercial foundation models.',src:[{t:'GDPR Art. 5(1)(b), 6(1), 17',l:el('reg','2016','679')},{t:'AI Act Art. 53-54',l:el('reg','2024','1689')},{t:'EDPB Guidelines 06/2024',l:'https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines'},{t:'CJEU C-446/21 Schrems III',l:cu('C-446/21')}],recs:['GDPR Art. 6(1) provision for foundation model training on public data','EDPB guidance on Art. 53 vs GDPR transparency','Align Art. 53 summary with GDPR Art. 13/14']},
+  {id:'T7',type:'critical',regs:['GDPR','EHDS'],dim:'Obligations',title:'Health Data — Opt-in vs Opt-out',short:'GDPR Art. 9: explicit consent for health data (prohibition model). EHDS Art. 35: opt-out for secondary use (permission model). Direct architectural contradiction on the most sensitive data category.',pA:{act:'GDPR',ref:'Art. 9(2)(a), 9(4)',lnk:el('reg','2016','679'),txt:'Health data prohibited unless explicit consent. Member States may impose stricter Art. 9(4) limitations.',kw:['prohibited','explicit consent','stricter limitations']},pB:{act:'EHDS',ref:'Art. 33-36',lnk:el('reg','2025','327'),txt:'Right to opt out. Access bodies grant access without individual consent, invoking GDPR Art. 9(2)(i)-(j).',kw:['opt out','without individual consent','Art. 9(2)(i)-(j)']},why:'GDPR: prohibition model (banned unless Art. 9(2) exception). EHDS: permission model (opt-out, proceeds by default). EHDS invokes Art. 9(2)(i) (public health) and (j) (research) — designed for bounded emergencies and approved projects, not routine broad access. Member States with stricter Art. 9(4) rules (Germany, France) face direct conflict: national law prohibits what EHDS requires. EDPB Statement 03/2024 flagged this. CJEU C-307/22 interpreted "health data" broadly, amplifying scope of the conflict.',src:[{t:'GDPR Art. 9',l:el('reg','2016','679')},{t:'EHDS Art. 33-36',l:el('reg','2025','327')},{t:'EDPB Statement 03/2024',l:'https://www.edpb.europa.eu/our-work-tools/our-documents/other-documents'},{t:'CJEU C-307/22 FT v DVI',l:cu('C-307/22')}],recs:['EHDS should amend GDPR Art. 9 with explicit derogation','EDPB opinion on opt-out vs explicit consent','Harmonise Art. 9(4) derogations stricter than EHDS minimum']},
+  {id:'T8',type:'critical',regs:['DMA','DSA','UCPD'],dim:'Obligations',title:'Dark Patterns — Three Regimes',short:'DMA Art. 13 (gatekeepers, consent interfaces), DSA Art. 25 (platforms, broader manipulation), UCPD Annex I (all traders, unfair practices). Three definitions, three enforcers, same UI.',pA:{act:'DMA',ref:'Art. 13',lnk:el('reg','2022','1925'),txt:'Gatekeepers: consent management shall not make rights exercise harder than subscribing. Specific to consent interfaces.',kw:['consent management','shall not','gatekeepers']},pB:{act:'DSA',ref:'Art. 25',lnk:el('reg','2022','2065'),txt:'Platforms: shall not deceive, manipulate, or impair free decisions. Visual prominence, repeated requests, harder cancellation.',kw:['deceive','manipulate','impair','all platforms']},why:'DMA Art. 13: gatekeepers only, consent interfaces only. DSA Art. 25: all platforms, broader manipulation prohibition. UCPD Annex I: all traders, general unfair practices. For a VLOP-gatekeeper-trader: Commission enforces DMA Art. 13, Commission enforces DSA Art. 25 (DSCs for non-VLOPs), national CPC enforces UCPD. Three authorities, three definitions, potentially three different conclusions about the same interface element. Commission Guidelines C(2024) 3215 identified overlap but different terminology/evidence standards.',src:[{t:'DMA Art. 13',l:el('reg','2022','1925')},{t:'DSA Art. 25',l:el('reg','2022','2065')},{t:'UCPD Annex I',l:el('dir','2005','29')},{t:'Commission Guidelines C(2024) 3215',l:'https://commission.europa.eu/strategy-and-policy/priorities-2019-2024/europe-fit-digital-age/digital-services-act_en'},{t:'CJEU C-536/20 Tiketa',l:cu('C-536/20')}],recs:['Horizontal Dark Patterns Regulation','Single lead authority per Member State','Align UCPD Annex I with DSA Art. 25 via implementing act']},
+  {id:'T9',type:'tension',regs:['DSA','AVMSD'],dim:'Scope',title:'Video-Sharing — DSA vs AVMSD',short:'VSPs under both AVMSD Art. 28b and DSA. Recital 10 non-binding — Member States can impose divergent requirements.',pA:{act:'AVMSD',ref:'Art. 28b',lnk:el('dir','2018','1808'),txt:'VSPs shall protect minors. Member States ensure compliance — 27 implementations.',kw:['Member States','27 implementations']},pB:{act:'DSA',ref:'Art. 28',lnk:el('reg','2022','2065'),txt:'Platforms accessible to minors: appropriate measures. Recital 10 non-binding acknowledgement.',kw:['Recital 10','non-binding']},why:'DSA Recital 10 is non-binding. Member States may implement stricter AVMSD Art. 28b measures conflicting with DSA harmonised approach. A VSP must comply with Commission-enforced DSA Art. 28 and 27 national AVMSD implementations simultaneously.',src:[{t:'DSA Recital 10, Art. 28',l:el('reg','2022','2065')},{t:'AVMSD Art. 28b',l:el('dir','2018','1808')}],recs:['DSA Art. 28 compliance satisfies AVMSD Art. 28b','Lex specialis clause in AVMSD amendment']},
+  {id:'T10',type:'tension',regs:['NIS2','CRA'],dim:'Scope',title:'Operator vs Manufacturer',short:'NIS2 targets operators (Art. 21); CRA targets manufacturers (Art. 13). SaaS providers who build and deploy own software face both on same codebase.',pA:{act:'NIS2',ref:'Art. 21',lnk:el('dir','2022','2555'),txt:'Entities shall manage risks to network/information systems. Obligation on the operator.',kw:['operator','manage risks']},pB:{act:'CRA',ref:'Art. 13',lnk:el('reg','2024','2847'),txt:'Manufacturers ensure products meet cybersecurity requirements. Obligation on market placement.',kw:['manufacturer','market placement']},why:'SaaS: simultaneously NIS2 "operator" and CRA "manufacturer." Same codebase, two frameworks, incompatible audit requirements.',src:[{t:'NIS2 Art. 21',l:el('dir','2022','2555')},{t:'CRA Art. 13',l:el('reg','2024','2847')}],recs:['CRA implementing act: SaaS satisfies CRA via NIS2','Mutual recognition of NIS2 audits as CRA evidence']},
+  {id:'T11',type:'tension',regs:['DMA','GDPR'],dim:'Obligations',title:'Portability — Two Architectures',short:'DMA Art. 6(9): continuous real-time portability. GDPR Art. 20: individual request-based. Both apply to personal data at gatekeepers.',pA:{act:'DMA',ref:'Art. 6(9)',lnk:el('reg','2022','1925'),txt:'Effective portability including continuous real-time access. Personal and non-personal data.',kw:['continuous','real-time','all data']},pB:{act:'GDPR',ref:'Art. 20',lnk:el('reg','2016','679'),txt:'Right to receive personal data in machine-readable format. On request, consent/contract basis only.',kw:['on request','consent or contract','machine-readable']},why:'DMA: continuous, all data. GDPR: on-request, personal data on consent/contract basis only. Different formats, triggers, liability rules for the same personal data.',src:[{t:'DMA Art. 6(9)',l:el('reg','2022','1925')},{t:'GDPR Art. 20',l:el('reg','2016','679')}],recs:['DMA portability tools must be GDPR Art. 20 compliant','EDPB guidance: DMA export satisfies Art. 20']},
+  {id:'T12',type:'tension',regs:['MiCA','DORA'],dim:'Obligations',title:'Crypto ICT — Dual Framework',short:'MiCA Art. 96 and DORA Art. 5 both require ICT risk management for CASPs. DORA Art. 2(1)(x) explicitly includes them.',pA:{act:'MiCA',ref:'Art. 96',lnk:el('reg','2023','1114'),txt:'CASPs: adequate systems, independent ICT audits.',kw:['CASPs','ICT audits']},pB:{act:'DORA',ref:'Art. 2(1)(x), 5',lnk:el('reg','2022','2554'),txt:'Explicitly covers CASPs. Framework documented/reviewed annually. Resilience testing Art. 25.',kw:['explicitly covers CASPs','resilience testing']},why:'DORA explicitly subjects MiCA CASPs to its ICT requirements. MiCA separately requires ICT risk management. Dual compliance to different supervisory authorities.',src:[{t:'MiCA Art. 96',l:el('reg','2023','1114')},{t:'DORA Art. 2(1)(x)',l:el('reg','2022','2554')}],recs:['ESA harmonising MiCA Art. 96 and DORA Art. 5','DORA amendment: CASPs under DORA in full, displacing MiCA Art. 96']},
+  {id:'T13',type:'gap',regs:['AI_ACT'],dim:'Scope',title:'AI Liability Gap',short:'AI Act creates obligations and penalties but no civil liability. AI Liability Directive withdrawn. 27 divergent national tort laws.',pA:{act:'AI Act',ref:'Art. 9, 72',lnk:el('reg','2024','1689'),txt:'Technical requirements and penalty rules. No civil liability for harm to natural persons.',kw:['no civil liability']},pB:{act:'[Gap]',ref:'COM/2022/496 — withdrawn',lnk:'https://commission.europa.eu/law/law-topic/civil-law/civil-law-documents_en',txt:'PLD covers AI products not services. No horizontal framework. Victims rely on national tort law.',kw:['withdrawn','no horizontal framework']},why:'AI Act creates obligations but not causes of action. Victims of non-compliant high-risk AI rely on 27 different national tort laws with divergent causation, burden of proof, and limitation periods.',src:[{t:'AI Act Art. 9, 72',l:el('reg','2024','1689')},{t:'PLD Art. 3',l:el('dir','2024','2853')},{t:'Withdrawn AI Liability Directive',l:'https://commission.europa.eu/law/law-topic/civil-law/civil-law-documents_en'}],recs:['Revive AI Liability Directive with rebuttable causation','Amend PLD for AI services','CJEU reference mechanism for AI Act in liability']},
+  {id:'T14',type:'gap',regs:['NIS2'],dim:'Scope',title:'AI Infrastructure Not NIS2 Sector',short:'Annex I/II omits foundation model providers. AI-specific risks (model poisoning, training data integrity) unaddressed.',pA:{act:'NIS2',ref:'Annex I',lnk:el('dir','2022','2555'),txt:'Digital infrastructure: cloud, data centres, CDNs. AI infrastructure not enumerated.',kw:['not enumerated']},pB:{act:'[Gap]',ref:'No designation',lnk:el('reg','2024','1689'),txt:'AI Act creates no NIS2 coordination for AI-specific security.',kw:['no coordination']},why:'NIS2 predates foundation model explosion. Annex I/II sector lists miss AI-specific threats: model poisoning, adversarial attacks, training data supply chain compromise.',src:[{t:'NIS2 Annex I-II',l:el('dir','2022','2555')},{t:'AI Act',l:el('reg','2024','1689')}],recs:['Guidance: foundation model providers = cloud under Annex I','Add AI infrastructure as explicit category','ENISA AI-specific guidelines']},
+  {id:'T15',type:'gap',regs:['CRA'],dim:'Scope',title:'Open Source — "Commercial Activity" Undefined',short:'Art. 16 exempts non-commercial open source. "Commercial activity" undefined — foundations accepting donations may be captured.',pA:{act:'CRA',ref:'Art. 16, Recital 18',lnk:el('reg','2024','2847'),txt:'Exempt: open source outside commercial activity. Recital 18: paid support may = commercial.',kw:['outside commercial activity','paid support']},pB:{act:'[Gap]',ref:'No safe harbour',lnk:el('reg','2024','2847'),txt:'No definition. Foundations with donations/employees/certifications may fall within scope.',kw:['no safe harbour','foundations']},why:'Exemption targets volunteers. But Linux Foundation, Apache, CNCF — largest infrastructure contributors — accept donations, employ developers, provide support. If captured, compliance costs could be prohibitive. Existential threat to EU open source ecosystem.',src:[{t:'CRA Art. 16, Recital 18',l:el('reg','2024','2847')}],recs:['Interpretive communication: stewardship ≠ commercial','Explicit "public interest stewardship" category','ENISA guidance at commercial/non-commercial boundary']},
+];
+
+const EXPL={
+  GDPR:{sum:'Foundational. 6 of 20 instruments reference Art. 4 definitions.',def:{s:82,t:'Reference standard. Reduced: Data Act "data holder" unmapped.',src:'GDPR Art. 4; Data Act Art. 2(6)'},obl:{s:85,t:'Largely complementary. NIS2/DORA overlap Art. 33 breach notification.',src:'GDPR Art. 5-6, 33; NIS2 Art. 23; AI Act Art. 53'},enf:{s:78,t:'DPA model established. DSA Art. 56 doesn\'t displace DPA for same entities.',src:'GDPR Art. 51-59; DSA Art. 56; CJEU C-252/21'},scp:{s:80,t:'Broadest scope. Gap: anonymised/non-personal IoT data.',src:'GDPR Art. 2-3; Data Act Art. 1(3)'},rem:{s:75,t:'4% template diverged: AI Act 7%, DSA 6%, DMA 10%. Art. 82 unique.',src:'GDPR Art. 82-83; AI Act Art. 99; DMA Art. 30'}},
+  DSA:{sum:'"Online platform" diverges from DMA, P2B, PWD. Systemic risk overlaps AI Act.',def:{s:70,t:'Functional test ≠ DMA enumeration ≠ P2B triangular.',src:'DSA Art. 3; DMA Art. 2(2); C(2023) 6869'},obl:{s:74,t:'Art. 25/34/28 overlap DMA/AI Act/AVMSD respectively.',src:'DSA Art. 25, 28, 34; DMA Art. 13; AI Act Art. 9'},enf:{s:72,t:'Dual jurisdiction when VLOP = gatekeeper.',src:'DSA Art. 49-56; DMA Art. 38; CJEU C-376/22'},scp:{s:68,t:'Overlaps AVMSD for VSPs. Gap: private messaging.',src:'DSA Art. 2, Recital 10'},rem:{s:71,t:'6% between GDPR 4% and DMA 10%. No Art. 82 equivalent.',src:'DSA Art. 74; GDPR Art. 83; DMA Art. 30'}},
+  DMA:{sum:'Highest enforcement coherence. Enumeration diverges from DSA.',def:{s:65,t:'Closed enumeration ≠ functional test. "Gatekeeper" unique.',src:'DMA Art. 2-3; CJEU C-376/22'},obl:{s:71,t:'Art. 6(9) portability ≠ GDPR Art. 20. Art. 13 ≠ DSA Art. 25.',src:'DMA Art. 5-7, 13; GDPR Art. 20; DSA Art. 25'},enf:{s:76,t:'Art. 38 sole Commission. No DSA coordination.',src:'DMA Art. 38; DSA Art. 56'},scp:{s:60,t:'Gatekeepers only. Enumeration gaps.',src:'DMA Art. 3(2)'},rem:{s:68,t:'10% (20% repeat) highest. Same entity: 4%/6%/10% depending on authority.',src:'DMA Art. 26, 30; GDPR Art. 83'}},
+  AI_ACT:{sum:'Newest, most novel. Tensions with GDPR and DSA. Liability gap.',def:{s:61,t:'"AI system" ≠ DSA "algorithmic system". Provider/deployer ≠ controller/processor.',src:'AI Act Art. 3, 6; DSA Art. 34; GDPR Art. 4'},obl:{s:66,t:'Pre-market conformity ≠ post-deployment DSA assessment. Art. 53 vs GDPR purpose limitation.',src:'AI Act Art. 9, 43, 53; DSA Art. 34; GDPR Art. 5(1)(b)'},enf:{s:64,t:'Split: Commission/national/AI Office. No DSA/DMA coordination.',src:'AI Act Art. 64, 70, 88'},scp:{s:58,t:'Liability Directive withdrawn. PLD: products not services. AI ≠ NIS2 sector.',src:'AI Act Annex III; PLD 2024/2853'},rem:{s:60,t:'7%/3%. No private right. 27 national tort laws.',src:'AI Act Art. 99-100'}},
+};
+
+/* ═══ KNOWLEDGE-BASE CHAT ═══ */
+function kbSearch(query) {
+  const q = query.toLowerCase();
+  const results = [];
+  const words = q.split(/\s+/).filter(w => w.length > 2);
+  // Search tensions
+  T.forEach(t => {
+    const haystack = `${t.id} ${t.title} ${t.short} ${t.why} ${t.regs.join(' ')} ${t.dim} ${t.type} ${t.pA.txt} ${t.pB.txt} ${t.recs.join(' ')}`.toLowerCase();
+    const score = words.reduce((s, w) => s + (haystack.includes(w) ? 1 : 0), 0);
+    if (score > 0) results.push({ type: 'tension', data: t, score, id: t.id });
+  });
+  // Search regulations
+  REGS.forEach(r => {
+    const haystack = `${r.id} ${r.name} ${r.full} ${r.code} ${r.dom}`.toLowerCase();
+    const ex = EXPL[r.id];
+    const exText = ex ? `${ex.sum} ${Object.values(ex).filter(v=>typeof v==='object').map(v=>v.t).join(' ')}` : '';
+    const score = words.reduce((s, w) => s + ((haystack + ' ' + exText.toLowerCase()).includes(w) ? 1 : 0), 0);
+    if (score > 0) results.push({ type: 'regulation', data: r, score, id: r.id });
+  });
+  // Search by specific terms
+  const termMap = {'lex specialis':'T3,T9','dark pattern':'T8','platform definition':'T5','data holder':'T4','data controller':'T4','portability':'T11','ai training':'T6','health data':'T7','opt-out':'T7','opt-in':'T7','conformity assessment':'T2','risk assessment':'T2','cybersecurity reporting':'T3','incident reporting':'T3','open source':'T15','commercial activity':'T15','ai liability':'T13','enforcement':'T1,T3','penalty':'T1,T8','vlop':'T1,T2','gatekeeper':'T1,T5,T8'};
+  Object.entries(termMap).forEach(([term, ids]) => {
+    if (q.includes(term)) ids.split(',').forEach(id => {
+      if (!results.find(r => r.id === id)) {
+        const t = T.find(x => x.id === id);
+        if (t) results.push({ type: 'tension', data: t, score: 10, id });
+      }
+    });
+  });
+  results.sort((a, b) => b.score - a.score);
+  return results.slice(0, 5);
+}
+
+function formatAnswer(results, query) {
+  if (results.length === 0) return { text: `I couldn't find specific information about "${query}" in the regulatory corpus. Try asking about specific regulations (GDPR, DSA, DMA, AI Act), concepts (lex specialis, dark patterns, data portability), or tensions (enforcement overlap, platform definitions).`, sources: [] };
+  const top = results[0];
+  if (top.type === 'tension') {
+    const t = top.data;
+    const otherTensions = results.filter(r => r.type === 'tension' && r.id !== t.id).slice(0, 2);
+    let text = `**${t.id}: ${t.title}** [${t.type}]\n\n${t.why}\n\n**Recommendations:** ${t.recs.map((r,i) => `${i+1}. ${r}`).join(' ')}`;
+    if (otherTensions.length > 0) text += `\n\n**Related tensions:** ${otherTensions.map(r => `${r.data.id} (${r.data.title})`).join('; ')}`;
+    return { text, sources: t.src };
+  }
+  if (top.type === 'regulation') {
+    const r = top.data;
+    const ex = EXPL[r.id];
+    const relT = T.filter(t => t.regs.includes(r.id));
+    let text = `**${r.full}** (${r.code})\nOverall consistency: ${ov(r)}/100 · Domain: ${r.dom}`;
+    if (ex) text += `\n\n${ex.sum}\n\n${DIMS.map(d => { const de = ex[d.k]; return de ? `**${d.n}** (${d.w}%): ${de.s}/100 — ${de.t}` : null; }).filter(Boolean).join('\n\n')}`;
+    if (relT.length > 0) text += `\n\n**Involved in ${relT.length} tension(s):** ${relT.map(t => `${t.id} [${t.type}] ${t.title}`).join('; ')}`;
+    return { text, sources: [{ t: `EUR-Lex — ${r.code}`, l: r.lex }] };
+  }
+  return { text: 'No results found.', sources: [] };
+}
+
+// ═══ HELPERS ═══
+const h=(tag,props={},children=[])=>{const e=document.createElement(tag);Object.entries(props).forEach(([k,v])=>{if(k==='style'&&typeof v==='object')Object.assign(e.style,v);else if(k.startsWith('on'))e.addEventListener(k.slice(2).toLowerCase(),v);else if(k==='className')e.className=v;else if(k==='innerHTML')e.innerHTML=v;else e.setAttribute(k,v);});(Array.isArray(children)?children:[children]).forEach(c=>{if(c==null)return;if(typeof c==='string')e.appendChild(document.createTextNode(c));else e.appendChild(c);});return e;};
+const badge=(score)=>`<span class="badge-sc" style="background:${scBg(score)};color:${scC(score)}">${score}</span>`;
+const sbar=(val)=>`<div class="sbar"><div class="track"><div class="fill" style="width:${val}%;background:${scC(val)}"></div></div><span class="num" style="color:${scC(val)}">${val}</span></div>`;
+const lnk=(href,text)=>`<a href="${href}" target="_blank" rel="noopener" class="lnk">${text} ↗</a>`;
+const srcLinks=(items)=>`<div class="src-links">${items.map(s=>lnk(s.l,s.t)).join('')}</div>`;
+const hl=(text,kws=[])=>{if(!kws.length)return text;let r=text;kws.forEach(k=>{r=r.replace(new RegExp(`(${k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`,'gi'),`<mark>$1</mark>`);});return r;};
+
+// ═══ STATE ═══
+let currentTab=0;let openTension=null;let openReg=null;let tensionTypeF='all';let tensionRegF='all';let regDomF='all';
+const TABS=['Overview','Regulations','Tensions','Methodology','Ask'];
+
+// ═══ RENDER ═══
+function render(){
+  document.getElementById('phdr-sub').textContent=`CEPS Zenner Dataset · July 2025 · ${REGS.length} instruments · ${T.filter(t=>t.type==='critical').length} critical conflicts`;
+  // Nav
+  const nav=document.getElementById('nav');
+  nav.innerHTML='';
+  TABS.forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.className=i===currentTab?'on':'';
+    b.innerHTML=t+(t==='Tensions'?`<span class="badge">${T.length}</span>`:'');
+    b.onclick=()=>{currentTab=i;if(i!==2)openTension=null;render();};
+    nav.appendChild(b);
+  });
+  const pdf=document.createElement('button');pdf.className='pdf';pdf.textContent='PDF';pdf.onclick=()=>window.print();nav.appendChild(pdf);
+  // Content
+  const c=document.getElementById('content');
+  c.innerHTML='';
+  if(currentTab===0)renderOverview(c);
+  else if(currentTab===1)renderRegulations(c);
+  else if(currentTab===2)renderTensions(c);
+  else if(currentTab===3)renderMethodology(c);
+  else if(currentTab===4)renderChat(c);
+}
+
+function renderOverview(c){
+  const avg=Math.round(REGS.reduce((s,r)=>s+ov(r),0)/REGS.length);
+  // KPIs
+  const kpis=[{l:'Overall Consistency',v:avg,sub:'/100',c:C.warn},{l:'Instruments',v:REGS.length,sub:'Enacted + in-progress',c:C.pri},{l:'Critical Conflicts',v:T.filter(t=>t.type==='critical').length,sub:'Contradictory provisions',c:C.err},{l:'Total Tensions',v:T.length,sub:'Including gaps',c:C.sec160}];
+  c.innerHTML=`<div class="kpi-grid">${kpis.map(k=>`<div class="card kpi" style="border-top-color:${k.c}"><div class="label">${k.l}</div><div class="val" style="color:${k.c}">${k.v}</div><div class="sub">${k.sub}</div></div>`).join('')}</div>`;
+  // Domain breakdown
+  const m={};REGS.forEach(r=>{if(!m[r.dom])m[r.dom]={regs:[],tens:[]};m[r.dom].regs.push(r);});T.forEach(t=>t.regs.forEach(rid=>{const r=REGS.find(x=>x.id===rid);if(r&&m[r.dom]&&!m[r.dom].tens.includes(t))m[r.dom].tens.push(t);}));
+  const sorted=Object.entries(m).sort((a,b)=>{const sa=Math.round(a[1].regs.reduce((s,r)=>s+ov(r),0)/a[1].regs.length);const sb=Math.round(b[1].regs.reduce((s,r)=>s+ov(r),0)/b[1].regs.length);return sa-sb;});
+  let domHtml='<div class="card"><div class="stitle">Fragmentation by Policy Domain</div><p style="font-size:13px;color:#99AACC;margin-bottom:14px">Ranked from most to least fragmented. Click a tension to view details.</p>';
+  sorted.forEach(([dom,{regs,tens}])=>{
+    const davg=Math.round(regs.reduce((s,r)=>s+ov(r),0)/regs.length);
+    domHtml+=`<div class="dom-row" style="border-left-color:${scC(davg)}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div><strong style="font-size:14px">${dom}</strong> <span style="font-size:12px;color:#99AACC">(${regs.length} instruments)</span></div>${badge(davg)}</div>${sbar(davg)}`;
+    if(tens.length)domHtml+=`<div style="margin-top:8px">${tens.map(t=>`<span class="tpill" style="background:${scBg(t.type==='critical'?20:t.type==='gap'?80:55)};color:${t.type==='critical'?C.err:t.type==='gap'?C.ok:C.warn}" onclick="openTension='${t.id}';currentTab=2;render()">${t.id} ${t.title.split('—')[0].trim()}</span>`).join('')}</div>`;
+    domHtml+=`</div>`;
+  });
+  domHtml+=`<div style="font-size:12px;color:#99AACC;font-style:italic;margin-top:8px">Source: CEPS Zenner Dataset (July 2025). See Methodology.</div></div>`;
+  c.innerHTML+=domHtml;
+}
+
+function renderRegulations(c){
+  const doms=[...new Set(REGS.map(r=>r.dom))];
+  const filtered=regDomF==='all'?REGS:REGS.filter(r=>r.dom===regDomF);
+  let html=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px"><button class="btn ${regDomF==='all'?'on':''}" onclick="regDomF='all';render()">All (${REGS.length})</button>${doms.map(d=>`<button class="btn ${regDomF===d?'on':''}" onclick="regDomF='${d}';render()">${d}</button>`).join('')}</div>`;
+  html+=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px">`;
+  filtered.forEach(r=>{
+    const s=ov(r);const ex=EXPL[r.id];const isO=openReg===r.id;const rT=T.filter(t=>t.regs.includes(r.id));
+    html+=`<div class="reg-card ${isO?'open':''}"><div class="reg-hdr" onclick="openReg=openReg==='${r.id}'?null:'${r.id}';render()">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px"><div><div style="font-size:15px;font-weight:700;color:#051036;line-height:1.3">${r.full}</div><div style="font-size:12px;color:#99AACC;margin-top:2px">${r.code} · ${r.dom}</div></div>${badge(s)}</div>
+      ${DIMS.map(d=>`<div class="dim-row"><span class="name">${d.n}</span>${sbar(r[d.k])}</div>`).join('')}
+      <div style="font-size:12px;font-weight:700;color:#3860ED;margin-top:8px">${isO?'▲ Hide':'▼ Show'} justification${rT.length?` · ${rT.length} tension${rT.length>1?'s':''}`:''}
+      </div></div>
+      <div class="reg-detail">`;
+    if(ex){
+      html+=`<p style="font-size:13px;color:#546FA6;line-height:1.6;margin:14px 0;padding:12px;background:#D8E0FB;border-radius:4px">${ex.sum}</p>`;
+      DIMS.forEach(d=>{const de=ex[d.k];if(de)html+=`<div class="dim-expl" style="border-left-color:${scC(de.s)}"><div style="display:flex;justify-content:space-between"><span style="font-size:13px;font-weight:700">${d.n} (${d.w}%)</span><span style="font-size:14px;font-weight:700;color:${scC(de.s)}">${de.s}/100</span></div><div style="font-size:12px;color:#546FA6;line-height:1.6;margin-top:4px">${de.t}</div><div style="font-size:11px;color:#99AACC;margin-top:3px;font-style:italic">Sources: ${de.src}</div></div>`;});
+      html+=lnk(r.lex,`EUR-Lex — ${r.code}`);
+    } else {
+      html+=`<p style="font-size:13px;color:#99AACC;padding:12px 0">Pairwise methodology (see Methodology). ${lnk(r.lex,'EUR-Lex — '+r.code)}</p>`;
+    }
+    if(rT.length){
+      html+=`<div style="margin-top:10px"><div style="font-size:11px;font-weight:700;color:#546FA6;text-transform:uppercase;margin-bottom:4px">Tensions (${rT.length})</div>`;
+      rT.forEach(t=>{html+=`<div style="font-size:12px;padding:4px 8px;background:${scBg(t.type==='critical'?20:t.type==='gap'?80:55)};border-radius:2px;margin-bottom:3px;cursor:pointer" onclick="openTension='${t.id}';currentTab=2;render()"><strong>${t.id}</strong> [${t.type}] ${t.title}</div>`;});
+      html+=`</div>`;
+    }
+    html+=`</div></div>`;
+  });
+  html+=`</div>`;
+  c.innerHTML=html;
+}
+
+function renderTensions(c){
+  const regOpts=[...new Set(T.flatMap(t=>t.regs))].sort();
+  const filtered=T.filter(t=>(tensionTypeF==='all'||t.type===tensionTypeF)&&(tensionRegF==='all'||t.regs.includes(tensionRegF)));
+  let html=`<p style="font-size:14px;color:#546FA6;line-height:1.6;margin-bottom:14px">Each tension shows conflicting provisions, explains <strong style="color:#26324B">why</strong> they conflict, and links to EUR-Lex and CURIA. Key terms are <mark style="background:#D8E0FB;padding:0 2px;border-radius:2px">highlighted</mark>.</p>`;
+  html+=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${[{k:'all',n:`All (${T.length})`},{k:'critical',n:`Critical (${T.filter(t=>t.type==='critical').length})`},{k:'tension',n:'Tensions'},{k:'gap',n:'Gaps'}].map(x=>`<button class="btn ${tensionTypeF===x.k?'on':''}" onclick="tensionTypeF='${x.k}';render()">${x.n}</button>`).join('')}</div>`;
+  html+=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px"><span style="font-size:12px;color:#99AACC;line-height:30px">By regulation:</span><button class="btn ${tensionRegF==='all'?'on':''}" onclick="tensionRegF='all';render()">All</button>${regOpts.map(r=>`<button class="btn ${tensionRegF===r?'on':''}" onclick="tensionRegF='${r}';render()">${r}</button>`).join('')}</div>`;
+  filtered.forEach(t=>{
+    const isO=openTension===t.id;const tc=t.type==='critical'?C.err:t.type==='gap'?C.ok:C.warn;
+    html+=`<div class="ten-card ${isO?'open':''}"><div class="ten-hdr" onclick="openTension=openTension==='${t.id}'?null:'${t.id}';render()">
+      ${t.regs.map(r=>`<span style="font-size:12px;font-weight:700;background:#D8E0FB;color:#0F2FA2;padding:2px 8px;border-radius:2px">${r}</span>`).join('')}
+      <span style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:2px;background:${scBg(t.type==='critical'?20:t.type==='gap'?80:55)};color:${tc}">${t.type}</span>
+      <span style="font-size:12px;color:#99AACC">${t.dim}</span>
+      <span style="margin-left:auto;color:#99AACC;transform:${isO?'rotate(180deg)':'none'};transition:transform .2s;display:inline-block">▼</span>
+    </div><div class="ten-body">
+      <h3 style="font-size:17px;font-weight:700;color:#051036;margin-bottom:8px">${t.title}</h3>
+      <p style="font-size:14px;color:#546FA6;line-height:1.65;margin-bottom:16px">${t.short}</p>
+      <div class="why-box" style="background:${scBg(t.type==='critical'?20:t.type==='gap'?80:55)};border-left-color:${tc}">
+        <div style="font-size:12px;font-weight:700;color:${tc};text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Why this conflicts</div>
+        <div style="font-size:14px;color:#546FA6;line-height:1.7">${t.why}</div>
+        ${srcLinks(t.src)}
+      </div>
+      <div class="prov-grid">
+        ${[t.pA,t.pB].map((p,i)=>`<div class="prov"><div style="font-size:12px;font-weight:700;text-transform:uppercase;color:${i===0?C.pri:C.sec160};margin-bottom:4px">${p.act}</div><div style="margin-bottom:8px">${lnk(p.lnk,p.ref)}</div><div style="font-size:13px;color:#546FA6;line-height:1.75;font-style:italic">${hl(p.txt,p.kw)}</div></div>`).join('')}
+      </div>
+      <div style="font-size:12px;font-weight:700;color:#24A148;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Recommendations</div>
+      ${t.recs.map(r=>`<div style="display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #E0E5F5;font-size:14px;color:#546FA6"><span style="color:#3860ED;font-weight:700">→</span>${r}</div>`).join('')}
+    </div></div>`;
+  });
+  if(!filtered.length)html+=`<p style="color:#99AACC;padding:20px">No tensions match filters.</p>`;
+  c.innerHTML=html;
+}
+
+function renderMethodology(c){
+  c.innerHTML=`
+  <div class="card"><div class="stitle">Scoring Framework</div><p style="font-size:14px;color:#546FA6;line-height:1.7;margin-bottom:16px">Each regulation assessed in pairwise comparison. Composite score = weighted sum of five dimension sub-scores from structured rubric against operative provisions.</p><div style="background:#051036;color:#89A1F4;border-radius:4px;padding:14px;font-family:Courier New,monospace;font-size:13px;line-height:1.6"><span style="color:#99AACC">// Composite</span><br>Score = (Def × 0.30) + (Obl × 0.25) + (Enf × 0.20) + (Scp × 0.15) + (Rem × 0.10)</div></div>
+  <div class="card"><div class="stitle">Dimensions</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${[{n:'Definitions (30%)',d:'Term alignment. Per-pair: identical=100, compatible=70, partial=40, contradictory=0.'},{n:'Obligations (25%)',d:'Duty consistency. Stacking penalised; complementary neutral.'},{n:'Enforcement (20%)',d:'Supervisory clarity, non-duplication, penalty coherence.'},{n:'Scope (15%)',d:'Gaps (neither covers) and hard overlaps (contradictory rules).'},{n:'Remedies (10%)',d:'Redress coherence, penalty proportionality, private right of action.'}].map(d=>`<div style="background:#F3F5FB;border:1px solid #E0E5F5;border-radius:4px;padding:14px"><div style="font-size:13px;font-weight:700;color:#3860ED">${d.n}</div><p style="font-size:12px;color:#546FA6;line-height:1.6;margin-top:6px">${d.d}</p></div>`).join('')}</div></div>
+  <div class="card"><div class="stitle">Score Bands</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">${[{r:'90–100',n:'Full alignment',c:C.ok},{r:'70–89',n:'Substantial',c:C.pri},{r:'50–69',n:'Partial',c:C.warn},{r:'30–49',n:'Tension',c:C.sec160},{r:'0–29',n:'Contradiction',c:C.err}].map(b=>`<div style="background:#F3F5FB;border-radius:4px;padding:10px;text-align:center"><div style="font-size:14px;font-weight:700;color:${b.c}">${b.r}</div><div style="font-size:11px;color:#546FA6">${b.n}</div></div>`).join('')}</div></div>
+  <div class="card"><div class="stitle">Limitations</div>${[{t:'Static snapshot',b:'CEPS Zenner Dataset (July 2025). Post-July acts may have resolved tensions.'},{t:'Interpretation',b:'Most-cited academic interpretation. Scores indicative, not legal opinions.'},{t:'Scope',b:'EU-level instruments only. National transposition outside scope.'},{t:'Coverage',b:'Full justifications: GDPR, DSA, DMA, AI Act. Others: pairwise methodology.'}].map(l=>`<p style="font-size:14px;color:#546FA6;line-height:1.65;margin-bottom:8px"><strong style="color:#26324B">${l.t}:</strong> ${l.b}</p>`).join('')}</div>`;
+}
+
+// ═══ CHAT (knowledge-base, no API) ═══
+let chatMsgs=[{role:'a',text:'Ask about EU digital regulation tensions, instruments, or legal concepts. Every answer comes from the tool\'s own sourced database.',src:[]}];
+function renderChat(c){
+  let html=`<div class="chat-box"><div class="chat-hdr">Regulatory Knowledge Base</div><div class="chat-msgs" id="chatMsgs">`;
+  chatMsgs.forEach(m=>{
+    const formatted=m.text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br/>');
+    html+=`<div class="chat-msg ${m.role==='u'?'user':''}"><div class="chat-av" style="background:${m.role==='u'?C.sec160:C.pri}">${m.role==='u'?'Q':'EU'}</div><div><div class="chat-bubble">${formatted}</div>`;
+    if(m.src&&m.src.length)html+=`<div class="src-links" style="margin-top:4px">${m.src.map(s=>lnk(s.l,s.t)).join('')}</div>`;
+    html+=`</div></div>`;
+  });
+  html+=`</div><div class="chat-sugs">${['What tensions involve the AI Act?','How does lex specialis work for DORA and NIS2?','Platform definition fragmentation','AI liability gap','Dark pattern overlap','GDPR score breakdown'].map(s=>`<button onclick="chatSend('${s.replace(/'/g,"\\'")}')">${s}</button>`).join('')}</div>`;
+  html+=`<div class="chat-input-row"><input id="chatInput" placeholder="Ask about regulations, tensions, or legal concepts…" onkeydown="if(event.key==='Enter')chatSend()"><button onclick="chatSend()">Search</button></div></div>`;
+  c.innerHTML=html;
+  const el=document.getElementById('chatMsgs');if(el)el.scrollTop=el.scrollHeight;
+}
+function chatSend(text){
+  const input=document.getElementById('chatInput');
+  const q=text||(input?input.value.trim():'');
+  if(!q)return;
+  const results=kbSearch(q);
+  const answer=formatAnswer(results,q);
+  chatMsgs.push({role:'u',text:q,src:[]});
+  chatMsgs.push({role:'a',text:answer.text,src:answer.sources});
+  renderChat(document.getElementById('content'));
+}
+
+// ═══ INIT ═══
+render();
+</script>
+</body>
+</html>
